@@ -1,0 +1,48 @@
+@TeleOp(name = "Intake + Transfer")
+public class IntakeTransfer extends OpMode {
+
+    private CRServo leftIntake, rightIntake, transfer;
+
+    @Override
+    public void init() {
+        leftIntake  = hardwareMap.get(CRServo.class, "leftIntake");
+        rightIntake = hardwareMap.get(CRServo.class, "rightIntake");
+        transfer    = hardwareMap.get(CRServo.class, "transfer");
+
+        // The two front servos face each other, so one MUST be reversed
+        // to pull POLLEN inward instead of fighting each other.
+        rightIntake.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        telemetry.addData("Status", "Ready");
+        telemetry.update();
+    }
+
+    @Override
+    public void loop() {
+        if (gamepad1.right_bumper) {            // INTAKE
+            setIntake(1.0);
+            transfer.setPower(1.0);
+        }
+        else if (gamepad1.left_bumper) {        // REVERSE (clear a jam)
+            setIntake(-1.0);
+            transfer.setPower(-1.0);
+        }
+        else {                                  // STOP
+            setIntake(0);
+            transfer.setPower(0);
+        }
+
+        telemetry.addData("Intake",   leftIntake.getPower());
+        telemetry.addData("Transfer", transfer.getPower());
+        telemetry.update();
+    }
+
+    private void setIntake(double power) {
+        leftIntake.setPower(power);
+        rightIntake.setPower(power);
+    }
+}
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
